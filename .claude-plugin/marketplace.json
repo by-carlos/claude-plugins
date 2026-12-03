@@ -22,6 +22,15 @@
         "ref": "release"
       },
       "description": "Skills for reading threads and documents, composing messages, and keeping a per-project markdown ledger of decisions and open items. Claude Code only."
+    },
+    {
+      "name": "tensei",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/by-carlos/tensei.git",
+        "ref": "release"
+      },
+      "description": "The Daikenja way of working as an output style that switches itself on while the plugin is enabled: answers lead with the finding, say how sure they are, and nothing others can see goes out without your yes."
     }
   ]
 }

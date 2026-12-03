@@ -8,6 +8,14 @@ therefore dated rather than numbered, and each date is the day the change
 reached `main`. The format otherwise follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-03
+
+### Added
+
+- `tensei`, the Daikenja way of working as an output style that switches itself
+  on while the plugin is enabled. It moved out of `daikenja` into its own
+  repository; the entry points at that repository's `release` branch.
+
 ## 2026-08-24
 
 ### Fixed

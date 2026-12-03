@@ -51,6 +51,20 @@ per-project markdown ledger of decisions and open items. Claude Code only.
 /plugin install daikenja@carlos-plugins
 ```
 
+### [tensei](https://github.com/by-carlos/tensei)
+
+**The Daikenja way of working, in every session.**
+
+An output style that switches itself on while the plugin is enabled: answers
+lead with the finding, push back on a wrong premise and say how sure they are,
+design advice lists every option ranked, and nothing others can see goes out
+without your yes. If you used `/daikenja:tensei` before, run
+`/tensei:uninstall-legacy` after installing so the rules do not load twice.
+
+```
+/plugin install tensei@carlos-plugins
+```
+
 ## Reporting issues
 
 File bugs and feature requests against the **plugin's own repository**, linked
