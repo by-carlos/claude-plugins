@@ -1,0 +1,12 @@
+# Calls the shared parent-status workflow for this repository's own issues.
+name: parent-status-caller
+
+on:
+  issues:
+    types: [status_changed, closed]
+
+jobs:
+  parent:
+    permissions:
+      issues: write
+    uses: ./.github/workflows/parent-status.yml
