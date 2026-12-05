@@ -85,7 +85,7 @@ A caller adds this file on its default branch:
 name: parent-status
 on:
   issues:
-    types: [status_changed, closed, reopened]
+    types: [status_changed, closed]
 jobs:
   parent:
     permissions:

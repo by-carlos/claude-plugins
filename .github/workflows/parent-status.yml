@@ -7,8 +7,9 @@ on:
 
 jobs:
   parent:
-    # Issues without a parent never start a runner.
-    if: github.event.issue.parent_issue_url != null
+    # Only a start or a close can change a parent; other events never start a
+    # runner. The event payload does not say whether the issue has a parent.
+    if: github.event.action == 'closed' || github.event.status.category == 'started'
     runs-on: ubuntu-latest
     permissions:
       issues: write
