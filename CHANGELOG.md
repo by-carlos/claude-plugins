@@ -3,10 +3,18 @@
 Notable changes to the catalog, newest first.
 
 This repository carries no versions, tags or releases — a plugin's version lives
-in its own `plugin.json`, and merging here ships only the catalog. Entries are
+in its own `plugin.json`, and merging here ships only the catalog and the shared workflows. Entries are
 therefore dated rather than numbered, and each date is the day the change
 reached `main`. The format otherwise follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## 2026-12-05
+
+### Added
+
+- A shared `parent-status` workflow that other repositories call to keep a
+  parent issue's status in step with its sub-issues. The plugin list is
+  unchanged.
 
 ## 2026-12-03
 

@@ -26,8 +26,9 @@ before disclosing publicly.
 
 ## Supported versions
 
-Only the current state of `main` is supported. This repository is a catalog: it
-carries the `carlos-plugins` marketplace manifest and nothing else. Claude Code
+Only the current state of `main` is supported. This repository carries the
+`carlos-plugins` marketplace manifest and shared GitHub Actions workflows that
+the maintainer's repositories call from `main`. Claude Code
 reads the manifest from `main`, so that is the only state that can affect an
 installation; the `v0.2.0` tag is a historical marker, not a distribution
 channel.
@@ -42,8 +43,8 @@ installer at the wrong place. In scope:
   the one it names.
 - A change to the manifest that would cause Claude Code to install a plugin the
   entry does not describe.
-- A weakness in this repository's own CI workflows or in the branch protection
-  that guards the manifest.
+- A weakness in this repository's own CI or shared workflows, or in the branch
+  protection that guards `main`.
 - Secrets or personal data committed to this repository, including in history.
 
 ## What is out of scope

@@ -18,8 +18,9 @@ These are the rules where *not having read the doc yet* is itself the failure
 mode. They are also in `CLAUDE.md`; that copy is authoritative.
 
 - **This repo is the catalog and contains no plugin code.** Its only real
-  content is `.claude-plugin/marketplace.json`. Each plugin lives in its own
-  repository; this one just points at them.
+  content is `.claude-plugin/marketplace.json`, plus shared GitHub Actions
+  workflows. Each plugin lives in its own repository; this one just points at
+  them.
 - **Every plugin entry must use a `url` source over `https://`, pinned to a
   `ref`** — in practice `"ref": "release"`, the branch each plugin repo
   fast-forwards when it releases.
