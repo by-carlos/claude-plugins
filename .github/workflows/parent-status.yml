@@ -1,0 +1,61 @@
+# Shared (reusable) workflow: keeps a parent issue's status in step with its
+# sub-issues. Callers and rules: see "Shared workflows" in CLAUDE.md.
+name: parent-status
+
+on:
+  workflow_call:
+
+jobs:
+  parent:
+    # Issues without a parent never start a runner.
+    if: github.event.issue.parent_issue_url != null
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    # Serialised per calling repository, so two sub-issues closing together
+    # post one comment. `queue: max` keeps waiting runs instead of dropping them.
+    concurrency:
+      group: parent-status-${{ github.repository }}
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Update parent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          set -euo pipefail
+          child=$(gh api "repos/$REPO/issues/$N" --jq '.status.category // ""')
+          echo "sub-issue #$N action=$ACTION category=$child"
+          if ! parent=$(gh api "repos/$REPO/issues/$N/parent" 2>err.txt); then
+            grep -q 'HTTP 404' err.txt && { echo "no parent"; exit 0; }
+            cat err.txt; exit 1
+          fi
+          pnum=$(jq -r .number <<<"$parent")
+          prepo=$(jq -r '.repository_url | sub(".*/repos/";"")' <<<"$parent")
+          if [ "$prepo" != "$REPO" ]; then
+            echo "::warning::the parent is in another repository; the built-in token cannot update it"
+            exit 0
+          fi
+          pstate=$(jq -r .state <<<"$parent")
+          pcat=$(jq -r '.status.category // ""' <<<"$parent")
+          total=$(jq -r .sub_issues_summary.total <<<"$parent")
+          completed=$(jq -r .sub_issues_summary.completed <<<"$parent")
+          echo "parent #$pnum state=$pstate category=$pcat sub-issues=$completed/$total"
+          [ "$pstate" = open ] || exit 0
+
+          if [ "$child" = started ] && { [ "$pcat" = backlog ] || [ "$pcat" = planned ]; }; then
+            gh api -X PATCH "repos/$REPO/issues/$pnum" -f status="In progress" --jq .status.name
+          fi
+
+          if [ "$ACTION" = closed ] && [ "$total" = "$completed" ]; then
+            marker='<!-- parent-status:ready -->'
+            comments=$(gh api --paginate "repos/$REPO/issues/$pnum/comments" --jq '.[].body')
+            if ! grep -qF -- "$marker" <<<"$comments"; then
+              gh api "repos/$REPO/issues/$pnum/comments" \
+                -f body="All $total sub-issues are closed. Check the closing condition and close this parent. $marker" \
+                --jq .html_url
+            fi
+          fi

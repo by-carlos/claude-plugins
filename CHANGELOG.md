@@ -8,6 +8,14 @@ therefore dated rather than numbered, and each date is the day the change
 reached `main`. The format otherwise follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-05
+
+### Added
+
+- A shared `parent-status` workflow that other repositories call to keep a
+  parent issue's status in step with its sub-issues. The plugin list is
+  unchanged.
+
 ## 2026-12-03
 
 ### Added

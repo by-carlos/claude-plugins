@@ -3,8 +3,9 @@
 Project instructions for agentic coding in this repository.
 
 This repo is the **`carlos-plugins` marketplace catalog** and contains no plugin
-code. Its only real content is `.claude-plugin/marketplace.json`. Each plugin
-lives in its own repository; this one just points at them.
+code. Its content is `.claude-plugin/marketplace.json`, plus the
+[shared workflows](#shared-workflows) the maintainer's other repos call. Each
+plugin lives in its own repository; this one just points at them.
 
 ## Distribution model
 
@@ -63,6 +64,37 @@ lives in its own repository; this one just points at them.
   wording fixes. The date is the day the change reaches `main`; if a PR sits
   open across a date boundary, correct the heading before merging. Nothing in CI
   enforces this.
+
+## Shared workflows
+
+Besides the catalog, this public repo hosts reusable GitHub Actions workflows
+that the maintainer's other repos call. A merge to `main` here reaches every
+caller on its next run.
+
+### `parent-status.yml`
+
+An open parent in Backlog or Todo moves to In progress when one of its
+sub-issues starts. When all sub-issues are closed it comments once on the
+parent and leaves closing to a person. A parent parked in a board-only column
+that has no matching issue status is moved too. A parent in another repository
+is skipped.
+
+A caller adds this file on its default branch:
+
+```yaml
+name: parent-status
+on:
+  issues:
+    types: [status_changed, closed, reopened]
+jobs:
+  parent:
+    permissions:
+      issues: write
+    uses: by-carlos/claude-plugins/.github/workflows/parent-status.yml@main
+```
+
+For a board move to count, the project needs **Sync with issue status** on.
+Issue statuses are a GitHub public preview, so the event may change.
 
 ## Git & merge conventions
 
