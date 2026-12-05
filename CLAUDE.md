@@ -81,7 +81,9 @@ parent and leaves closing to a person. A parent parked in a board-only column
 that has no matching issue status is moved too. A parent in another repository
 is skipped.
 
-A caller adds this file on its default branch:
+This repository calls it for its own issues from `parent-status-caller.yml`.
+
+Any other caller adds this file on its default branch:
 
 ```yaml
 name: parent-status

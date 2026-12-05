@@ -15,6 +15,7 @@ reached `main`. The format otherwise follows
 - A shared `parent-status` workflow that other repositories call to keep a
   parent issue's status in step with its sub-issues. The plugin list is
   unchanged.
+- This repository calls that workflow for its own issues.
 
 ## 2026-12-03
 
