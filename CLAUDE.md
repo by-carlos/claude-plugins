@@ -52,7 +52,9 @@ plugin lives in its own repository; this one just points at them.
 - **Merging here does not ship a plugin.** A plugin ships when its own repo
   moves `release`. What merging here *does* ship is the catalog itself — adding,
   removing or repointing an entry takes effect on the next
-  `/plugin marketplace update`, so keep `main` correct at all times.
+  `/plugin marketplace update`, so keep `main` correct at all times. A
+  [shared workflow](#shared-workflows) change takes effect on the caller's next
+  run.
 - **No versions, tags or releases in this repo.** Versioning belongs to each
   plugin's `plugin.json`. Don't reintroduce them here.
 - **[`CHANGELOG.md`](CHANGELOG.md) is dated, not versioned.** It records

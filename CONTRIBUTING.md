@@ -1,7 +1,8 @@
 # Contributing
 
 This repository is the **catalog** for the `carlos-plugins` marketplace. It
-contains the marketplace manifest and its supporting files — no plugin code.
+contains the marketplace manifest, its supporting files and a few shared GitHub
+Actions workflows — no plugin code.
 
 ## Where to file things
 
