@@ -100,14 +100,6 @@ jobs:
 For a board move to count, the project needs **Sync with issue status** on.
 Issue statuses are a GitHub public preview, so the event may change.
 
-## Git & merge conventions
-
-- **Merge strategy:** **squash merge** by default, unless the maintainer asks
-  for another.
-- **Branch cleanup:** delete a branch after it merges.
-- Merging is never unilateral: propose the merge and wait for the maintainer's
-  OK. Never push directly to `main`.
-
 ## Capturing follow-up work (GitHub issues)
 
 File through `plan-staged-rollout:create-issue`: it and the maintainer's GitHub
