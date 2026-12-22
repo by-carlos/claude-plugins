@@ -1,6 +1,6 @@
 name: Catalog issue
 description: Something wrong with the marketplace itself — an entry, a source, or an install command.
-labels: ["bug"]
+type: Bug
 body:
   - type: markdown
     attributes:

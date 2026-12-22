@@ -104,7 +104,7 @@ Issue statuses are a GitHub public preview, so the event may change.
 
 File through `plan-staged-rollout:create-issue`: it and the maintainer's GitHub
 ticket template own when to file, the issue body format, labels, and the
-Size/Effort discipline. Never write an issue body by hand. That template lives
+Size/Driver discipline. Never write an issue body by hand. That template lives
 in the maintainer's own setup; anyone without it files through the web forms
 instead. This section adds only what is specific to this repo.
 
