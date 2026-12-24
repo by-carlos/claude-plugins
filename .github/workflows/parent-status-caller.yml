@@ -4,6 +4,9 @@ name: parent-status-caller
 on:
   issues:
     types: [status_changed, closed]
+  schedule:
+    - cron: "17 18 * * *" # daily: finds sub-issues closed in another repository
+  workflow_dispatch:
 
 jobs:
   parent:

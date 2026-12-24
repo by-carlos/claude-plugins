@@ -76,10 +76,18 @@ caller on its next run.
 ### `parent-status.yml`
 
 An open parent in Backlog or Todo moves to In progress when one of its
-sub-issues starts. When all sub-issues are closed it comments once on the
-parent and leaves closing to a person. A parent parked in a board-only column
-that has no matching issue status is moved too. A parent in another repository
-is skipped.
+sub-issues starts. A parent parked in a board-only column that has no matching
+issue status is moved too.
+
+When all sub-issues are closed, it closes the parent as completed, then checks
+that parent's own parent. It comments once instead of closing when the parent
+has an AI prompt heading, has the `needs:user` label, or was reopened after an
+automatic close. **A parent with a step left for a person must carry
+`needs:user`**, or it closes with its last sub-issue.
+
+A run started by a sub-issue skips a parent in another repository. The daily
+run in the parent's own repository catches it, so a caller needs the `schedule`
+trigger.
 
 This repository calls it for its own issues from `parent-status-caller.yml`.
 
@@ -90,6 +98,9 @@ name: parent-status
 on:
   issues:
     types: [status_changed, closed]
+  schedule:
+    - cron: "17 18 * * *" # daily: finds sub-issues closed in another repository
+  workflow_dispatch:
 jobs:
   parent:
     permissions:
