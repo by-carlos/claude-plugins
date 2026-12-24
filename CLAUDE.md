@@ -99,7 +99,7 @@ on:
   issues:
     types: [status_changed, closed]
   schedule:
-    - cron: "17 18 * * *" # daily: finds sub-issues closed in another repository
+    - cron: "0 12 * * *" # daily, 12:00 UTC: finds sub-issues closed in another repository
   workflow_dispatch:
 jobs:
   parent:
