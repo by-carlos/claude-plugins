@@ -8,6 +8,16 @@ therefore dated rather than numbered, and each date is the day the change
 reached `main`. The format otherwise follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-25
+
+### Changed
+
+- The shared `parent-status` workflow closes a parent issue when its last
+  sub-issue closes, unless the parent has an AI prompt, has the `needs:user`
+  label or was reopened after an automatic close; those get a comment, as
+  before. A caller that adds the daily trigger also covers sub-issues in other
+  repositories.
+
 ## 2026-12-05
 
 ### Added

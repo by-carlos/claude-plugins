@@ -7,9 +7,12 @@ on:
 
 jobs:
   parent:
-    # Only a start or a close can change a parent; other events never start a
-    # runner. The event payload does not say whether the issue has a parent.
-    if: github.event.action == 'closed' || github.event.status.category == 'started'
+    # Only a start or a close can change a parent; other issue events never start
+    # a runner. The event payload does not say whether the issue has a parent.
+    # A scheduled or manual run checks every open parent instead.
+    if: >-
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      github.event.action == 'closed' || github.event.status.category == 'started'
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -26,37 +29,92 @@ jobs:
           REPO: ${{ github.repository }}
           N: ${{ github.event.issue.number }}
           ACTION: ${{ github.event.action }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          child=$(gh api "repos/$REPO/issues/$N" --jq '.status.category // ""')
-          echo "sub-issue #$N action=$ACTION category=$child"
-          if ! parent=$(gh api "repos/$REPO/issues/$N/parent" 2>err.txt); then
-            grep -q 'HTTP 404' err.txt && { echo "no parent"; exit 0; }
-            cat err.txt; exit 1
-          fi
-          pnum=$(jq -r .number <<<"$parent")
-          prepo=$(jq -r '.repository_url | sub(".*/repos/";"")' <<<"$parent")
-          if [ "$prepo" != "$REPO" ]; then
-            echo "::warning::the parent is in another repository; the built-in token cannot update it"
+          ready='<!-- parent-status:ready -->'
+          closed='<!-- parent-status:closed -->'
+
+          # Print the parent of issue $1 as JSON, or nothing when it has none or
+          # the parent is in another repository.
+          parent_of() {
+            local out prepo
+            if ! out=$(gh api "repos/$REPO/issues/$1/parent" 2>err.txt); then
+              grep -q 'HTTP 404' err.txt && return 0
+              cat err.txt >&2; return 1
+            fi
+            prepo=$(jq -r '.repository_url | sub(".*/repos/";"")' <<<"$out")
+            if [ "$prepo" != "$REPO" ]; then
+              echo "::warning::the parent of #$1 is in another repository; the built-in token cannot update it" >&2
+              return 0
+            fi
+            printf '%s' "$out"
+          }
+
+          # Close the finished parent $1, or comment when something is left to do.
+          # Returns 0 only when it closed the parent. It runs as a loop condition, where
+          # `set -e` is off, so every call that can fail exits by itself.
+          finish() {
+            local issue total why comments
+            issue=$(gh api "repos/$REPO/issues/$1") || exit 1
+            total=$(jq -r '.sub_issues_summary.total' <<<"$issue")
+            jq -e '.state == "open" and .sub_issues_summary.total > 0
+              and .sub_issues_summary.total == .sub_issues_summary.completed' \
+              <<<"$issue" >/dev/null || { echo "#$1: not finished"; return 1; }
+            comments=$(gh api --paginate "repos/$REPO/issues/$1/comments" --jq '.[].body') || exit 1
+            why=""
+            if jq -e '(.body // "") | split("\n") | any(test("^#{1,6}\\s.*\\bAI prompt\\b"; "i"))' \
+              <<<"$issue" >/dev/null; then
+              why="it has an AI prompt"
+            elif jq -e 'any(.labels[]; .name == "needs:user")' <<<"$issue" >/dev/null; then
+              why='it is labelled `needs:user`'
+            elif grep -qF -- "$closed" <<<"$comments"; then
+              why="it was reopened after being closed automatically"
+            fi
+            if [ -n "$why" ]; then
+              echo "#$1: left open, $why"
+              grep -qF -- "$ready" <<<"$comments" ||
+                gh api "repos/$REPO/issues/$1/comments" --jq .html_url \
+                  -f body="All $total sub-issues are closed. This parent stays open because $why. Check what is left, then close it. $ready" || exit 1
+              return 1
+            fi
+            # Close first: a comment without the close would block the next try.
+            gh api -X PATCH "repos/$REPO/issues/$1" -f state=closed -f state_reason=completed --jq .html_url || exit 1
+            gh api "repos/$REPO/issues/$1/comments" --jq .html_url \
+              -f body="Closed automatically: all $total sub-issues are closed, and this parent has no AI prompt and no \`needs:user\` label. Reopen it if something is left; it will not be closed automatically again. $closed" || exit 1
+          }
+
+          # Closing with the built-in token starts no new run, so walk up the tree.
+          finish_up() {
+            local n=$1 parent
+            while finish "$n"; do
+              parent=$(parent_of "$n")
+              [ -n "$parent" ] || break
+              n=$(jq -r .number <<<"$parent")
+            done
+          }
+
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ]; then
+            # Catches a last sub-issue that closed in another repository.
+            parents=$(gh api --paginate "repos/$REPO/issues?state=open&per_page=100" \
+              --jq '.[] | select(.pull_request == null and .sub_issues_summary.total > 0
+                and .sub_issues_summary.total == .sub_issues_summary.completed) | .number')
+            for n in $parents; do finish_up "$n"; done
             exit 0
           fi
+
+          child=$(gh api "repos/$REPO/issues/$N" --jq '.status.category // ""')
+          echo "sub-issue #$N action=$ACTION category=$child"
+          parent=$(parent_of "$N")
+          [ -n "$parent" ] || { echo "no parent here"; exit 0; }
+          pnum=$(jq -r .number <<<"$parent")
           pstate=$(jq -r .state <<<"$parent")
           pcat=$(jq -r '.status.category // ""' <<<"$parent")
-          total=$(jq -r .sub_issues_summary.total <<<"$parent")
-          completed=$(jq -r .sub_issues_summary.completed <<<"$parent")
-          echo "parent #$pnum state=$pstate category=$pcat sub-issues=$completed/$total"
+          echo "parent #$pnum state=$pstate category=$pcat"
           [ "$pstate" = open ] || exit 0
 
           if [ "$child" = started ] && { [ "$pcat" = backlog ] || [ "$pcat" = planned ]; }; then
             gh api -X PATCH "repos/$REPO/issues/$pnum" -f status="In progress" --jq .status.name
           fi
 
-          if [ "$ACTION" = closed ] && [ "$total" = "$completed" ]; then
-            marker='<!-- parent-status:ready -->'
-            comments=$(gh api --paginate "repos/$REPO/issues/$pnum/comments" --jq '.[].body')
-            if ! grep -qF -- "$marker" <<<"$comments"; then
-              gh api "repos/$REPO/issues/$pnum/comments" \
-                -f body="All $total sub-issues are closed. Check the closing condition and close this parent. $marker" \
-                --jq .html_url
-            fi
-          fi
+          if [ "$ACTION" = closed ]; then finish_up "$pnum"; fi
