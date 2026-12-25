@@ -147,10 +147,23 @@ or its image is scanned with what it proposes.
 **The image version is in the `Dockerfile` beside the action**, with its digest.
 Nothing builds that file; it is there so Dependabot can propose new versions.
 
-**After merging a change to the action or its image, tag the merge commit** with
-the next `v1.x.y`. Callers pin a tagged commit, and Dependabot then offers them
-only newer tags. Without a new tag, no caller is offered the change. A caller
-that pins an untagged commit is offered every commit to `main` instead.
+**After merging a change to the action or its image, tag the merge commit.**
+Callers pin a tagged commit, and Dependabot then offers them only newer tags.
+Without a new tag, no caller is offered the change. A caller that pins an
+untagged commit is offered every commit to `main` instead.
+
+1. Update `main`, fetch the tags, then run `scripts/check_action_tag.sh`. It says
+   whether a tag is missing and prints the two commands, with the commit and next
+   number filled in.
+2. Choose the number: **patch** for a new scanner version or a fix, **minor** for a
+   new optional input, **major** when a caller must change its workflow. The
+   script always suggests a patch.
+3. Get the maintainer's OK, then run the two commands. Only the maintainer's
+   account can push a `v*` tag. Never move or reuse a tag that was pushed.
+
+The [`action tag`](.github/workflows/action-tag.yml) workflow runs the same script
+on every push to `main` and once a week. It fails until the tag is pushed, so a
+red run right after such a merge is the reminder and not a fault.
 
 ## Capturing follow-up work (GitHub issues)
 

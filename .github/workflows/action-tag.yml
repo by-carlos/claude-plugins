@@ -1,0 +1,25 @@
+# Red while the shared gitleaks action on main has a change that no tag carries:
+# Dependabot offers callers only tagged commits. Pushing the tag runs it again.
+name: action tag
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  schedule:
+    - cron: "0 20 * * 0" # weekly, so a missed tag is reported again
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  action-tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # also on a tag push: the question is always about main
+          fetch-depth: 0
+      - run: scripts/check_action_tag.sh
