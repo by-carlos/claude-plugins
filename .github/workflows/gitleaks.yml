@@ -1,28 +1,21 @@
 name: gitleaks
 
 on:
+  # Pull requests and main only. A branch is scanned by its pull request, so
+  # scanning every branch push as well ran each scan twice.
   push:
+    branches: [main]
   pull_request:
 
 jobs:
   gitleaks:
     runs-on: ubuntu-latest
-    container:
-      image: zricethezav/gitleaks:latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: gitleaks detect
-        run: |
-          # The container runs git as a different UID than the checkout, so
-          # git refuses the repo as "dubious ownership" and gitleaks silently
-          # scans 0 commits, reporting "no leaks found" no matter what is in
-          # the tree. Mark the workspace safe before scanning.
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          gitleaks detect \
-            --source . \
-            --baseline-path .gitleaks-baseline.json \
-            --redact \
-            --exit-code 1 \
-            --verbose
+      # By path, not by commit: a pull request that changes the action or its
+      # image is then scanned with the version it proposes.
+      - uses: ./.github/actions/gitleaks
+        with:
+          baseline: .gitleaks-baseline.json

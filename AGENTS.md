@@ -18,8 +18,8 @@ These are the rules where *not having read the doc yet* is itself the failure
 mode. They are also in `CLAUDE.md`; that copy is authoritative.
 
 - **This repo is the catalog and contains no plugin code.** Its only real
-  content is `.claude-plugin/marketplace.json`, plus shared GitHub Actions
-  workflows. Each plugin lives in its own repository; this one just points at
+  content is `.claude-plugin/marketplace.json`, plus a shared GitHub Actions
+  workflow and action. Each plugin lives in its own repository; this one just points at
   them.
 - **Every plugin entry must use a `url` source over `https://`, pinned to a
   `ref`** — in practice `"ref": "release"`, the branch each plugin repo
@@ -43,8 +43,9 @@ mode. They are also in `CLAUDE.md`; that copy is authoritative.
   moves `release`. What merging *does* ship is the catalog itself: adding,
   removing or repointing an entry takes effect on the next
   `/plugin marketplace update`, so **keep `main` correct at all times**.
-- **No versions, tags or releases in this repo.** Versioning belongs to each
-  plugin's `plugin.json`. Don't reintroduce them here.
+- **No versions, tags or releases for the catalog.** Versioning belongs to each
+  plugin's `plugin.json`. Don't reintroduce them here. Only the shared `gitleaks`
+  action has `v*` tags.
 - **`CHANGELOG.md` is dated, not versioned** — entries sit under a date heading
   (`## 2026-08-24`), newest first, and there is no `[Unreleased]` section
   because nothing here is ever released. Add an entry for a catalog change

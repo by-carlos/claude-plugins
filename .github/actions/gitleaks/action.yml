@@ -1,0 +1,34 @@
+name: gitleaks
+description: Scan the checked-out repository's whole git history for secrets with a pinned gitleaks.
+
+inputs:
+  baseline:
+    description: Path, from the repository root, of a gitleaks baseline file. Leave it out when there is none.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: gitleaks detect
+      shell: bash
+      env:
+        BASELINE: ${{ inputs.baseline }}
+      run: |
+        image=$(sed -n 's/^FROM //p' "$GITHUB_ACTION_PATH/Dockerfile")
+        args=(--source . --redact --exit-code 1 --verbose)
+        if [ -n "$BASELINE" ]; then
+          args+=(--baseline-path "$BASELINE")
+        fi
+        # When git cannot read the repository (it belongs to another user),
+        # gitleaks scans 0 commits and still reports "no leaks found". A shallow
+        # checkout hides history the same way. Both must fail here instead.
+        docker run --rm --network none \
+          --volume "$GITHUB_WORKSPACE:/repo:ro" --workdir /repo \
+          --entrypoint sh "$image" -c '
+            if [ "$(git rev-parse --is-shallow-repository)" != false ]; then
+              echo "::error::gitleaks needs a readable checkout with fetch-depth: 0"
+              exit 1
+            fi
+            exec gitleaks detect "$@"
+          ' sh "${args[@]}"
