@@ -55,8 +55,10 @@ plugin lives in its own repository; this one just points at them.
   `/plugin marketplace update`, so keep `main` correct at all times. A
   [shared workflow](#shared-workflows) change takes effect on the caller's next
   run.
-- **No versions, tags or releases in this repo.** Versioning belongs to each
-  plugin's `plugin.json`. Don't reintroduce them here.
+- **No versions, tags or releases for the catalog.** Versioning belongs to each
+  plugin's `plugin.json`. Don't reintroduce them here. The one exception is the
+  `v*` tag of the [shared `gitleaks` action](#gitleaks-action), which says
+  nothing about the catalog.
 - **[`CHANGELOG.md`](CHANGELOG.md) is dated, not versioned.** It records
   catalog-level changes under a date heading (`## 2026-08-24`), newest first —
   there is no version to number and no `[Unreleased]` section, because nothing
@@ -69,9 +71,10 @@ plugin lives in its own repository; this one just points at them.
 
 ## Shared workflows
 
-Besides the catalog, this public repo hosts reusable GitHub Actions workflows
-that the maintainer's other repos call. A merge to `main` here reaches every
-caller on its next run.
+Besides the catalog, this public repo hosts a reusable GitHub Actions workflow
+and a composite action that the maintainer's other repos call. A merge to `main`
+here reaches every caller of the workflow on its next run. Callers of the action
+pin a commit, so a change reaches them only when they move the pin.
 
 ### `parent-status.yml`
 
@@ -118,6 +121,37 @@ jobs:
 For a board move to count, the project needs **Sync with issue status** on.
 Issue statuses are a GitHub public preview, so the event may change.
 
+### `gitleaks` action
+
+[`.github/actions/gitleaks`](.github/actions/gitleaks/action.yml) scans the whole
+git history of the checked-out repository with a pinned gitleaks image. It is an
+action and not a workflow because a shared workflow would rename the check that
+each caller's branch rules require. The caller keeps its own job name and
+`runs-on`, and needs Docker on the runner:
+
+```yaml
+    steps:
+      - uses: actions/checkout@<commit> # <version>
+        with:
+          fetch-depth: 0
+      - uses: by-carlos/claude-plugins/.github/actions/gitleaks@<commit> # v1.0.0
+        with:
+          baseline: .gitleaks-baseline.json # leave out when there is no such file
+```
+
+It fails on a finding that is not in the baseline, on a shallow checkout, and
+when git cannot read the checkout, because gitleaks would then scan nothing and
+pass. This repository calls it by path, so a pull request that changes the action
+or its image is scanned with what it proposes.
+
+**The image version is in the `Dockerfile` beside the action**, with its digest.
+Nothing builds that file; it is there so Dependabot can propose new versions.
+
+**After merging a change to the action or its image, tag the merge commit** with
+the next `v1.x.y`. Callers pin a tagged commit, and Dependabot then offers them
+only newer tags. Without a new tag, no caller is offered the change. A caller
+that pins an untagged commit is offered every commit to `main` instead.
+
 ## Capturing follow-up work (GitHub issues)
 
 File through `plan-staged-rollout:create-issue`: it and the maintainer's GitHub
@@ -150,7 +184,7 @@ instead. This section adds only what is specific to this repo.
 ## Validation & secret scanning
 
 - [`scripts/validate_catalog.py`](scripts/validate_catalog.py) runs in CI on
-  every push/PR: the manifest parses and is well-formed, no entry uses a
+  every PR and on pushes to `main`: the manifest parses and is well-formed, no entry uses a
   relative-path source, a `github` source or a non-`https://` url, every source
   resolves at its pinned ref, and README links resolve. Stdlib only. A url on a
   host other than `github.com` can't be resolved through the GitHub API and
@@ -162,6 +196,6 @@ instead. This section adds only what is specific to this repo.
   appearing in a run means something changed, not business as usual. A source
   that *is* visible but whose `ref` or manifest is missing is a hard error.
   `GH_TOKEN` resolves private sources locally.
-- [gitleaks](https://github.com/gitleaks/gitleaks) runs in CI on every push/PR;
-  historical findings would be baselined in `.gitleaks-baseline.json`
+- [gitleaks](https://github.com/gitleaks/gitleaks) runs in CI on every PR and on
+  pushes to `main`, through the [shared action](#gitleaks-action); historical findings would be baselined in `.gitleaks-baseline.json`
   (currently empty). CI-only by design — no local pre-commit hook.

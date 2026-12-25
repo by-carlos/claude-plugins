@@ -2,16 +2,26 @@
 
 Notable changes to the catalog, newest first.
 
-This repository carries no versions, tags or releases — a plugin's version lives
-in its own `plugin.json`, and merging here ships only the catalog and the shared workflows. Entries are
+The catalog carries no versions, tags or releases — a plugin's version lives
+in its own `plugin.json`, and merging here ships only the catalog and the shared
+workflow. The `v*` tags version the shared `gitleaks` action. Entries are
 therefore dated rather than numbered, and each date is the day the change
 reached `main`. The format otherwise follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## 2026-12-25
 
+### Added
+
+- A shared `gitleaks` action that other repositories call at a pinned commit. It
+  runs one fixed version of the scanner image instead of the newest one, and
+  Dependabot proposes new versions. It has its own `v*` tags. The plugin list is
+  unchanged.
+
 ### Changed
 
+- This repository scans with that action, pins the other actions it uses to a
+  commit, and scans once per pull request commit instead of twice.
 - The shared `parent-status` workflow runs on a private caller's own runner when
   that repository sets the `CI_RUNNER` variable. Without it, a private caller
   skips the timed run. Public callers stay on GitHub's runners. The recommended

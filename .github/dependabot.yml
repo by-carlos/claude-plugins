@@ -1,9 +1,11 @@
-# Dependabot — keeps this repo's GitHub Actions current.
+# Dependabot — keeps this repo's GitHub Actions and scanner image current.
 #
-# This repo has no language/container manifests, so github-actions is the only
-# ecosystem to manage. 7-day cooldown on version updates; security updates are a
-# separate always-on lane. No auto-merge workflow — action bumps are infrequent
-# and reviewed by hand.
+# Two ecosystems: the actions its workflows use, and the gitleaks image named in
+# the shared action's Dockerfile. After merging an image update, tag the commit
+# (CLAUDE.md, "gitleaks action"), or no caller is offered it.
+#
+# 7-day cooldown on version updates; security updates are a separate always-on
+# lane. No auto-merge workflow — bumps are infrequent and reviewed by hand.
 version: 2
 
 updates:
@@ -21,3 +23,13 @@ updates:
         applies-to: version-updates
         patterns: ["*"]
         update-types: ["minor", "patch"]
+
+  - package-ecosystem: "docker"
+    directory: "/.github/actions/gitleaks"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Pacific/Auckland"
+    cooldown:
+      default-days: 7
