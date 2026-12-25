@@ -85,9 +85,16 @@ has an AI prompt heading, has the `needs:user` label, or was reopened after an
 automatic close. **A parent with a step left for a person must carry
 `needs:user`**, or it closes with its last sub-issue.
 
-A run started by a sub-issue skips a parent in another repository. The daily
+A run started by a sub-issue skips a parent in another repository. The timed
 run in the parent's own repository catches it, so a caller needs the `schedule`
 trigger.
+
+A private caller runs on the self-hosted runner whose label is in its `CI_RUNNER`
+repository variable. Public callers, private callers without that variable, and
+runs started by Dependabot use GitHub's runners. **A private caller without
+`CI_RUNNER` skips the timed run**, because GitHub bills each one as at least a
+minute; its issue and manual runs still work. The script uses only `bash`, `curl`
+and `jq`, since a self-hosted runner may have no `gh`.
 
 This repository calls it for its own issues from `parent-status-caller.yml`.
 
@@ -99,7 +106,7 @@ on:
   issues:
     types: [status_changed, closed]
   schedule:
-    - cron: "0 12 * * *" # daily, 12:00 UTC: finds sub-issues closed in another repository
+    - cron: "0 0,12 * * *" # 00:00 and 12:00 UTC: finds sub-issues closed in another repository
   workflow_dispatch:
 jobs:
   parent:
