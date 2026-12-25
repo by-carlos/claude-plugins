@@ -12,6 +12,10 @@ reached `main`. The format otherwise follows
 
 ### Changed
 
+- The shared `parent-status` workflow runs on a private caller's own runner when
+  that repository sets the `CI_RUNNER` variable. Without it, a private caller
+  skips the timed run. Public callers stay on GitHub's runners. The recommended
+  timed run is now at 00:00 and 12:00 UTC.
 - The shared `parent-status` workflow closes a parent issue when its last
   sub-issue closes, unless the parent has an AI prompt, has the `needs:user`
   label or was reopened after an automatic close; those get a comment, as
