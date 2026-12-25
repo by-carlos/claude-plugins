@@ -17,6 +17,8 @@ reached `main`. The format otherwise follows
   runs one fixed version of the scanner image instead of the newest one, and
   Dependabot proposes new versions. It has its own `v*` tags. The plugin list is
   unchanged.
+- A check on `main` that fails while a change to that action has no tag, and prints
+  the commands that tag it.
 
 ### Changed
 
