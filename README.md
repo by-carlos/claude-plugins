@@ -4,7 +4,7 @@ Carlos Eng's [Claude Code](https://code.claude.com/docs/en/overview) plugin
 marketplace (`carlos-plugins`).
 
 This repository is the **catalog**: it holds the marketplace manifest, plus
-shared GitHub Actions workflows the maintainer's repositories use. Each plugin
+a GitHub Actions workflow and action the maintainer's repositories use. Each plugin
 lives in its own repository and is served from that repository's `release`
 branch, so a plugin ships when its maintainer moves `release`, not when
 something merges here.

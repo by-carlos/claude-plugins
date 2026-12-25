@@ -4,7 +4,7 @@ Project instructions for agentic coding in this repository.
 
 This repo is the **`carlos-plugins` marketplace catalog** and contains no plugin
 code. Its content is `.claude-plugin/marketplace.json`, plus the
-[shared workflows](#shared-workflows) the maintainer's other repos call. Each
+[shared workflow and action](#shared-workflows) the maintainer's other repos call. Each
 plugin lives in its own repository; this one just points at them.
 
 ## Distribution model
