@@ -138,6 +138,8 @@ jobs:
             while finish "$n"; do
               parent=$(parent_of "$n")
               [ -n "$parent" ] || break
+              # GitHub updates the next parent's count up to about 3 seconds after the close.
+              sleep 10
               n=$(jq -r .number <<<"$parent")
             done
           }
